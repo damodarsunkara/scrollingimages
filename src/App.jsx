@@ -31,7 +31,7 @@ const App = () => {
   // Load first page
   useEffect(() => {
     getData();
-  }, [getData]); // ESLint satisfied, NO infinite loop
+  }, [getData]); //NO infinite loop
 
   // Infinite scroll handler
   const handleScroll = useCallback(() => {
@@ -51,6 +51,10 @@ const App = () => {
   }, [handleScroll]);
 
   return (
+    <>
+    <Box sx={{display:'flex',justifyContent:"center"}}>
+      <h6 style={{fontSize:"20px",transform:"uppercase",color:"#1a1a1d"}}>INFINITE SCROLLING</h6>
+    </Box>
     <Box
       sx={{
         display: "flex",
@@ -58,6 +62,7 @@ const App = () => {
         gap: "20px",
         justifyContent: "center",
         padding: "20px",
+        marginTop:"2px"
       }}
     >
       {images.map((item, index) => {
@@ -101,7 +106,9 @@ const App = () => {
 
       {loading && <p className="loading-indicator">Loading...</p>}
     </Box>
+    </>
   );
 };
+
 
 export default App;
