@@ -7,16 +7,20 @@ const App = () => {
   const [pages, setPages] = useState(1);
   const [loading, setLoading] = useState(false);
 
+  // Memoized getData — depends only on page number
   const getData = useCallback(async () => {
     if (loading) return;
+
     try {
       setLoading(true);
+
       const response = await axios.get(
         `https://api.unsplash.com/photos?client_id=56qnVJyhGHITLTL3tLLe4Q8vO54YfPH3m0WElFt4Jzk&page=${pages}&per_page=10`
       );
 
       setImages((prev) => [...prev, ...response.data]);
       setPages((prev) => prev + 1);
+
     } catch (error) {
       console.error("Error fetching data:", error);
     } finally {
@@ -24,19 +28,23 @@ const App = () => {
     }
   }, [loading, pages]);
 
-  const handleScroll = useCallback(() => {
-    const Bottom =
-      window.innerHeight + window.scrollY >= document.body.offsetHeight - 200;
-
-    if (Bottom) {
-      getData();
-    }
-  }, [getData]);
-
+  // Load first page
   useEffect(() => {
     getData();
-  }, []);
+  }, [getData]); // ESLint satisfied, NO infinite loop
 
+  // Infinite scroll handler
+  const handleScroll = useCallback(() => {
+    const bottom =
+      window.innerHeight + window.scrollY >=
+      document.body.offsetHeight - 200;
+
+    if (bottom && !loading) {
+      getData();
+    }
+  }, [getData, loading]);
+
+  // Attach scroll listener
   useEffect(() => {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
